@@ -12,4 +12,6 @@ public interface ProfessionalDevelopmentRepository
 
     List<ProfessionalDevelopment> findAllByProfessorIdOrderByDisplayOrderAsc(
             UUID professorId);
+
+    void deleteAllByProfessorId(UUID professorId);
 }

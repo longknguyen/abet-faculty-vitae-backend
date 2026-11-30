@@ -57,4 +57,26 @@ public class Credential {
 
     @Column(name = "display_order", nullable = false)
     private int displayOrder;
+
+    public static Credential create(
+            Professor professor,
+            CredentialType credentialType,
+            String name,
+            String issuingOrganisation,
+            String credentialNumber,
+            LocalDate issueDate,
+            LocalDate expirationDate,
+            int displayOrder
+    ) {
+        Credential credential = new Credential();
+        credential.setProfessor(professor);
+        credential.setCredentialType(credentialType);
+        credential.setName(name);
+        credential.setIssuingOrganisation(issuingOrganisation);
+        credential.setCredentialNumber(credentialNumber);
+        credential.setIssueDate(issueDate);
+        credential.setExpirationDate(expirationDate);
+        credential.setDisplayOrder(displayOrder);
+        return credential;
+    }
 }

@@ -9,4 +9,5 @@ import java.util.UUID;
 public interface ExperienceRepository extends JpaRepository<Experience, UUID> {
 
     List<Experience> findAllByProfessorIdOrderByDisplayOrderAsc(UUID professorId);
+    void deleteAllByProfessorId(UUID professorId);
 }

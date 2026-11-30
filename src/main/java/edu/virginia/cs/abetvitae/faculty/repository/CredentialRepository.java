@@ -10,4 +10,5 @@ import java.util.UUID;
 public interface CredentialRepository extends JpaRepository<Credential, UUID> {
 
     List<Credential> findAllByProfessorIdOrderByDisplayOrderAsc(UUID professorId);
+    void deleteAllByProfessorId(UUID professorId);
 }

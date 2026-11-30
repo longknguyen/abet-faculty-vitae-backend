@@ -10,4 +10,6 @@ import java.util.UUID;
 public interface ContributionRepository extends JpaRepository<Contribution, UUID> {
 
     List<Contribution> findAllByProfessorIdOrderByDisplayOrderAsc(UUID professorId);
+
+    void deleteAllByProfessorId(UUID professorId);
 }

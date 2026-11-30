@@ -47,4 +47,22 @@ public class Education {
 
     @Column(name = "display_order", nullable = false)
     private int displayOrder;
+
+    public static Education create(
+            Professor professor,
+            String degree,
+            String discipline,
+            String institution,
+            Integer graduationYear,
+            int displayOrder
+    ) {
+        Education education = new Education();
+        education.setProfessor(professor);
+        education.setDegree(degree);
+        education.setDiscipline(discipline);
+        education.setInstitution(institution);
+        education.setGraduationYear(graduationYear);
+        education.setDisplayOrder(displayOrder);
+        return education;
+    }
 }

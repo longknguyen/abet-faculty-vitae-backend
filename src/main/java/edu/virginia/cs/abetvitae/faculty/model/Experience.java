@@ -64,4 +64,29 @@ public class Experience {
     @Column(name = "display_order", nullable = false)
     private int displayOrder;
 
+    public static Experience create(
+            Professor professor,
+            ExperienceType experienceType,
+            String organisation,
+            String academicRank,
+            String positionTitle,
+            int startYear,
+            Integer endYear,
+            boolean isCurrent,
+            EmploymentType employmentType,
+            int displayOrder
+    ) {
+        Experience experience = new Experience();
+        experience.setProfessor(professor);
+        experience.setExperienceType(experienceType);
+        experience.setOrganisation(organisation);
+        experience.setAcademicRank(academicRank);
+        experience.setPositionTitle(positionTitle);
+        experience.setStartYear(startYear);
+        experience.setEndYear(endYear);
+        experience.setCurrent(isCurrent);
+        experience.setEmploymentType(employmentType);
+        experience.setDisplayOrder(displayOrder);
+        return experience;
+    }
 }
