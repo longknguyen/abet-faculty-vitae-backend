@@ -51,4 +51,24 @@ public class ProfessionalDevelopment {
 
     @Column(name = "display_order", nullable = false)
     private int displayOrder;
+
+    public static ProfessionalDevelopment create(
+            Professor professor,
+            String activityName,
+            String provider,
+            LocalDate startDate,
+            LocalDate endDate,
+            String description,
+            int displayOrder
+    ) {
+        ProfessionalDevelopment development = new ProfessionalDevelopment();
+        development.setProfessor(professor);
+        development.setActivityName(activityName);
+        development.setProvider(provider);
+        development.setStartDate(startDate);
+        development.setEndDate(endDate);
+        development.setDescription(description);
+        development.setDisplayOrder(displayOrder);
+        return development;
+    }
 }

@@ -57,4 +57,25 @@ public class Contribution {
     @Column(name = "display_order", nullable = false)
     private int displayOrder;
 
+    public static Contribution create(
+            Professor professor,
+            ContributionType contributionType,
+            String title,
+            String citation,
+            String venueOrOrganisation,
+            LocalDate contributionDate,
+            String description,
+            int displayOrder
+    ) {
+        Contribution contribution = new Contribution();
+        contribution.setProfessor(professor);
+        contribution.setContributionType(contributionType);
+        contribution.setTitle(title);
+        contribution.setCitation(citation);
+        contribution.setVenueOrOrganisation(venueOrOrganisation);
+        contribution.setContributionDate(contributionDate);
+        contribution.setDescription(description);
+        contribution.setDisplayOrder(displayOrder);
+        return contribution;
+    }
 }
