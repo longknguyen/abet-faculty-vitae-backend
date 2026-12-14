@@ -159,6 +159,9 @@ public class FacultyVitaeService {
         ).toList();
 
         contributionRepository.saveAll(savedContributions);
+        if (!professor.isVitaeStarted() && request.hasEntries()) {
+            professorRepository.markVitaeStarted(professorId);
+        }
 
         return load(user);
     }

@@ -8,6 +8,7 @@ import edu.virginia.cs.abetvitae.accreditation.repository.AbetTemplateRepository
 import edu.virginia.cs.abetvitae.accreditation.repository.FacultyCycleRecordRepository;
 import edu.virginia.cs.abetvitae.extraction.repository.CvUploadRepository;
 import edu.virginia.cs.abetvitae.extraction.repository.ProcessingJobRepository;
+import edu.virginia.cs.abetvitae.faculty.FacultyOnboardingService;
 import edu.virginia.cs.abetvitae.faculty.model.Professor;
 import edu.virginia.cs.abetvitae.faculty.repository.EducationRepository;
 import edu.virginia.cs.abetvitae.faculty.repository.ExperienceRepository;
@@ -46,6 +47,8 @@ class HomeServiceTest {
     @Mock
     private ProfessorRepository professorRepository;
     @Mock
+    private FacultyOnboardingService facultyOnboardingService;
+    @Mock
     private EducationRepository educationRepository;
     @Mock
     private ExperienceRepository experienceRepository;
@@ -66,6 +69,7 @@ class HomeServiceTest {
                 abetTemplateRepository,
                 facultyCycleRecordRepository,
                 professorRepository,
+                facultyOnboardingService,
                 educationRepository,
                 experienceRepository,
                 cvUploadRepository,

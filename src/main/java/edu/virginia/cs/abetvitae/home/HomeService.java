@@ -11,6 +11,7 @@ import edu.virginia.cs.abetvitae.extraction.model.CvUpload;
 import edu.virginia.cs.abetvitae.extraction.model.ProcessingJob;
 import edu.virginia.cs.abetvitae.extraction.repository.CvUploadRepository;
 import edu.virginia.cs.abetvitae.extraction.repository.ProcessingJobRepository;
+import edu.virginia.cs.abetvitae.faculty.FacultyOnboardingService;
 import edu.virginia.cs.abetvitae.faculty.model.Education;
 import edu.virginia.cs.abetvitae.faculty.model.Experience;
 import edu.virginia.cs.abetvitae.faculty.model.Professor;
@@ -45,6 +46,7 @@ public class HomeService {
     private final AbetTemplateRepository abetTemplateRepository;
     private final FacultyCycleRecordRepository facultyCycleRecordRepository;
     private final ProfessorRepository professorRepository;
+    private final FacultyOnboardingService facultyOnboardingService;
     private final EducationRepository educationRepository;
     private final ExperienceRepository experienceRepository;
     private final CvUploadRepository cvUploadRepository;
@@ -61,17 +63,21 @@ public class HomeService {
                 .orElse(null);
 
         boolean onboardingNeeded = user.hasRole(RoleName.FACULTY) && professor.isEmpty();
+        Optional<Professor> nameOnFile = onboardingNeeded
+                ? facultyOnboardingService.findUnlinkedProfile(user)
+                : professor;
         return new HomeResponse(
-                currentUser(user, professor),
+                currentUser(user, professor, nameOnFile),
                 template.map(value -> new HomeResponse.Cycle(
                         value.getId(),
                         value.getReviewCycle(),
                         value.getDepartmentName())).orElse(null),
-                personalRecord == null ? null : personalVitae(personalRecord),
+                personalRecord == null ? null : personalVitae(personalRecord, user.accountId()),
                 user.hasRole(RoleName.ADMIN) && template.isPresent()
                         ? facultyRecords(template.orElseThrow())
                         : List.of(),
-                onboardingNeeded);
+                onboardingNeeded,
+                user.hasRole(RoleName.FACULTY) && professor.map(Professor::isVitaeStarted).orElse(false));
     }
 
     private Optional<AbetTemplate> currentTemplate() {
@@ -98,27 +104,35 @@ public class HomeService {
 
     private static HomeResponse.CurrentUser currentUser(
             AuthenticatedUser user,
-            Optional<Professor> professor) {
+            Optional<Professor> professor,
+            Optional<Professor> nameOnFile) {
         String displayName = professor.map(Professor::getDisplayName).orElse(user.displayName());
         String surname = professor.map(Professor::getFamilyName).orElse(user.surname());
+        HomeResponse.FacultyName facultyName = nameOnFile.map(value -> new HomeResponse.FacultyName(
+                value.getGivenName(),
+                value.getMiddleName(),
+                value.getFamilyName(),
+                value.getSuffix(),
+                value.getDisplayNameOverride())).orElse(null);
         return new HomeResponse.CurrentUser(
                 user.accountId(),
                 displayName,
                 surname,
-                user.roles());
+                user.roles(),
+                facultyName);
     }
 
-    private HomeResponse.PersonalVitae personalVitae(FacultyCycleRecord record) {
+    private HomeResponse.PersonalVitae personalVitae(FacultyCycleRecord record, UUID accountId) {
         return new HomeResponse.PersonalVitae(
                 record.getId(),
                 record.getStatus(),
                 record.getContentRevision(),
-                sourceCv(record.getId()),
+                sourceCv(record.getId(), accountId),
                 nextReviewItem(record.getId()),
                 previewSections(record.getProfessor().getId()));
     }
 
-    private HomeResponse.SourceCv sourceCv(UUID facultyCycleRecordId) {
+    private HomeResponse.SourceCv sourceCv(UUID facultyCycleRecordId, UUID accountId) {
         Optional<CvUpload> upload = cvUploadRepository
                 .findFirstByFacultyCycleRecordIdAndPurgedAtIsNullOrderByUploadedAtDesc(
                         facultyCycleRecordId);
@@ -130,7 +144,9 @@ public class HomeService {
                 upload.get().getId(),
                 upload.get().getOriginalFilename(),
                 value.getStatus(),
-                value.getCurrentStage())).orElse(null);
+                value.getCurrentStage(),
+                upload.get().getUploadedByUser().getId().equals(accountId) ? value.getId() : null,
+                value.getErrorMessage())).orElse(null);
     }
 
     private HomeResponse.NextReviewItem nextReviewItem(UUID facultyCycleRecordId) {

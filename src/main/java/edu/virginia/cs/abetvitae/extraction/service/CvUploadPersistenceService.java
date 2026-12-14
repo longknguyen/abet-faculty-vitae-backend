@@ -9,6 +9,7 @@ import edu.virginia.cs.abetvitae.extraction.repository.CvUploadRepository;
 import edu.virginia.cs.abetvitae.extraction.repository.CvProcessingOutboxRepository;
 import edu.virginia.cs.abetvitae.extraction.repository.ProcessingJobRepository;
 import edu.virginia.cs.abetvitae.extraction.storage.StoredCvFile;
+import edu.virginia.cs.abetvitae.faculty.repository.ProfessorRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +23,7 @@ public class CvUploadPersistenceService {
     private final CvUploadRepository cvUploadRepository;
     private final ProcessingJobRepository processingJobRepository;
     private final CvProcessingOutboxRepository outboxRepository;
+    private final ProfessorRepository professorRepository;
 
     @Transactional
     public CvUploadReceipt saveUploadAndQueueJob(
@@ -50,6 +52,7 @@ public class CvUploadPersistenceService {
         outboxRepository.saveAndFlush(
                 CvProcessingOutboxMessage.create(savedJob)
         );
+        professorRepository.markVitaeStarted(facultyCycleRecord.getProfessor().getId());
 
         return new CvUploadReceipt(
                 savedUpload.getId(),

@@ -80,7 +80,7 @@ class FacultyOnboardingServiceTest {
 
         var request = new edu.virginia.cs.abetvitae.faculty.dto
                 .FacultyOnboardingRequest(
-                "Alex", null, "Morgan", null,null);
+                "Alex", null, "Morgan", null, null, null);
 
         FacultyOnboardingService.Result result =
                 service.onboard(user, request);
@@ -115,7 +115,7 @@ class FacultyOnboardingServiceTest {
 
         var request = new edu.virginia.cs.abetvitae.faculty.dto
                 .FacultyOnboardingRequest(
-                "Alex", null, "Morgan", null, "Ally");
+                "Alex", null, "Morgan", null, "Ally", null);
 
         service.onboard(user, request);
 
@@ -186,7 +186,7 @@ class FacultyOnboardingServiceTest {
                 user,
                 new edu.virginia.cs.abetvitae.faculty.dto
                         .FacultyOnboardingRequest(
-                        "Alex", null, "Morgan", null,null)))
+                        "Alex", null, "Morgan", null, null, null)))
                 .isInstanceOf(ResponseStatusException.class);
 
         verify(professorRepository, never()).save(any());
@@ -269,7 +269,7 @@ class FacultyOnboardingServiceTest {
                 user,
                 new edu.virginia.cs.abetvitae.faculty.dto
                         .FacultyOnboardingRequest(
-                        "Alex", null, "Morgan", null, null)))
+                        "Alex", null, "Morgan", null, null, null)))
                 .isInstanceOf(ResponseStatusException.class)
                 .hasMessageContaining("409");
 

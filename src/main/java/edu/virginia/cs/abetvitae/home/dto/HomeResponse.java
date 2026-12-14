@@ -16,7 +16,8 @@ public record HomeResponse(
         Cycle cycle,
         PersonalVitae personalVitae,
         List<FacultyRecord> facultyRecords,
-        boolean onboardingNeeded) {
+        boolean onboardingNeeded,
+        boolean vitaeStarted) {
 
     public HomeResponse {
         facultyRecords = List.copyOf(facultyRecords);
@@ -26,11 +27,20 @@ public record HomeResponse(
             UUID id,
             String displayName,
             String surname,
-            Set<RoleName> roles) {
+            Set<RoleName> roles,
+            FacultyName facultyName) {
 
         public CurrentUser {
             roles = Set.copyOf(roles);
         }
+    }
+
+    public record FacultyName(
+            String givenName,
+            String middleName,
+            String familyName,
+            String suffix,
+            String displayNameOverride) {
     }
 
     public record Cycle(UUID id, String label, String departmentName) {
@@ -53,7 +63,9 @@ public record HomeResponse(
             UUID uploadId,
             String originalFilename,
             ProcessingJobStatus jobStatus,
-            ProcessingStage processingStage) {
+            ProcessingStage processingStage,
+            UUID processingJobId,
+            String errorMessage) {
     }
 
     public record NextReviewItem(

@@ -33,6 +33,12 @@ public record FacultyVitaeRequest(
         publicationsPresentations = List.copyOf(publicationsPresentations);
     }
 
+    public boolean hasEntries() {
+        return !education.isEmpty() || !academicExperience.isEmpty() || !professionalExperience.isEmpty()
+                || !credentials.isEmpty() || !professionalDevelopment.isEmpty()
+                || !service.isEmpty() || !publicationsPresentations.isEmpty();
+    }
+
     public record EducationRequest(
             @NotBlank @Size(max = 150) String degree,
             @NotBlank @Size(max = 200) String discipline,

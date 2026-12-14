@@ -29,7 +29,7 @@ class NetBadgeSecurityConfigurationTest {
     }
 
     @Test
-    void allowsOnboardingPostsFromTheConfiguredFrontend() {
+    void allowsOnboardingWritesFromTheConfiguredFrontend() {
         CorsConfigurationSource source = configuration.netBadgeCorsConfigurationSource(properties);
         MockHttpServletRequest request = new MockHttpServletRequest(
                 "OPTIONS",
@@ -40,7 +40,7 @@ class NetBadgeSecurityConfigurationTest {
         assertThat(cors).isNotNull();
         assertThat(cors.getAllowedOrigins())
                 .containsExactly("https://faculty-vitae-frontend.example.edu");
-        assertThat(cors.getAllowedMethods()).contains("POST");
+        assertThat(cors.getAllowedMethods()).contains("POST", "PUT");
         assertThat(cors.getAllowedHeaders()).contains("Content-Type", "X-XSRF-TOKEN");
         assertThat(cors.getAllowCredentials()).isTrue();
     }
