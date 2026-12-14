@@ -53,7 +53,8 @@ class HomeControllerTest {
                 new HomeResponse.Cycle(templateId, "2026–27", "Computer Science"),
                 null,
                 List.of(),
-                        true);
+                true,
+                false);
         TestingAuthenticationToken authentication = new TestingAuthenticationToken(
                 "faculty@virginia.edu",
                 null);

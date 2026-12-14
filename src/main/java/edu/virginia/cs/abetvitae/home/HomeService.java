@@ -71,7 +71,8 @@ public class HomeService {
                 user.hasRole(RoleName.ADMIN) && template.isPresent()
                         ? facultyRecords(template.orElseThrow())
                         : List.of(),
-                onboardingNeeded);
+                onboardingNeeded,
+                user.hasRole(RoleName.FACULTY) && professor.map(Professor::isVitaeStarted).orElse(false));
     }
 
     private Optional<AbetTemplate> currentTemplate() {

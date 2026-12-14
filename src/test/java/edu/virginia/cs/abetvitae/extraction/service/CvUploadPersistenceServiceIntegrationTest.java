@@ -36,7 +36,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 
@@ -112,6 +114,7 @@ class CvUploadPersistenceServiceIntegrationTest {
         assertEquals(receipt.uploadId(), persistedJob.getCvUpload().getId());
         assertEquals(ProcessingJobStatus.QUEUED, persistedJob.getStatus());
         assertEquals(1, countOutboxEntries(persistedJob.getId()));
+        assertTrue(vitaeStarted(record));
     }
 
     @Test
@@ -195,6 +198,14 @@ class CvUploadPersistenceServiceIntegrationTest {
         );
 
         assertEquals(uploadsBefore, cvUploadRepository.count());
+        assertFalse(vitaeStarted(record));
+    }
+
+    private boolean vitaeStarted(FacultyCycleRecord record) {
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+                "SELECT vitae_started FROM professor WHERE id = ?",
+                Boolean.class,
+                record.getProfessor().getId()));
     }
 
     private FacultyCycleRecord createFacultyCycleRecord() {

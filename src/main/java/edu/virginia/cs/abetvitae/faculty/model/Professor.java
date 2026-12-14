@@ -53,6 +53,10 @@ public class Professor {
     @Column(nullable = false, length = 320)
     private String email;
 
+    @Setter(AccessLevel.NONE)
+    @Column(nullable = false, insertable = false, updatable = false)
+    private boolean vitaeStarted;
+
     public String getDisplayName() {
         if (displayNameOverride != null && !displayNameOverride.isBlank()) {
             return displayNameOverride;

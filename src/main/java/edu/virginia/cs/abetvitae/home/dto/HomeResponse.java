@@ -16,7 +16,8 @@ public record HomeResponse(
         Cycle cycle,
         PersonalVitae personalVitae,
         List<FacultyRecord> facultyRecords,
-        boolean onboardingNeeded) {
+        boolean onboardingNeeded,
+        boolean vitaeStarted) {
 
     public HomeResponse {
         facultyRecords = List.copyOf(facultyRecords);

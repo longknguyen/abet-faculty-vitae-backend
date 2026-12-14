@@ -27,7 +27,7 @@ class DevelopmentAuthenticationIntegrationTest {
     private MockMvc mockMvc;
 
     @Test
-    void createsAndEditsTheProfileAsTheDevelopmentUser() throws Exception {
+    void tracksProfileConfirmationAndSavedVitaeWorkSeparately() throws Exception {
         mockMvc.perform(get("/api/home"))
                 .andExpect(status().isOk())
                 .andExpect(cookie().exists("XSRF-TOKEN"))
@@ -54,9 +54,33 @@ class DevelopmentAuthenticationIntegrationTest {
         mockMvc.perform(get("/api/home"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.onboardingNeeded").value(false))
+                .andExpect(jsonPath("$.vitaeStarted").value(false))
                 .andExpect(jsonPath("$.currentUser.facultyName.givenName").value("Alex"))
                 .andExpect(jsonPath("$.currentUser.facultyName.middleName").value("Lee"))
                 .andExpect(jsonPath("$.currentUser.facultyName.familyName").value("Developer"))
                 .andExpect(jsonPath("$.currentUser.facultyName.suffix").value("Jr."));
+
+        mockMvc.perform(put("/api/faculty/vitae").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Alex Lee Developer Jr.","education":[],"academicExperience":[],
+                                 "professionalExperience":[],"credentials":[],"professionalDevelopment":[],
+                                 "service":[],"publicationsPresentations":[]}
+                                """))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/home"))
+                .andExpect(jsonPath("$.vitaeStarted").value(false));
+
+        mockMvc.perform(put("/api/faculty/vitae").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Alex Lee Developer Jr.","education":[],"academicExperience":[],
+                                 "professionalExperience":[],"credentials":[],"professionalDevelopment":[],
+                                 "service":[{"title":"Curriculum Committee","displayOrder":0}],
+                                 "publicationsPresentations":[]}
+                                """))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/home"))
+                .andExpect(jsonPath("$.vitaeStarted").value(true));
     }
 }
