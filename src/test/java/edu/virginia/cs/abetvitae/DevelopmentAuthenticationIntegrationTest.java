@@ -4,11 +4,15 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -23,7 +27,7 @@ class DevelopmentAuthenticationIntegrationTest {
     private MockMvc mockMvc;
 
     @Test
-    void loadsTheFrontendContractAsTheDevelopmentUser() throws Exception {
+    void createsAndEditsTheProfileAsTheDevelopmentUser() throws Exception {
         mockMvc.perform(get("/api/home"))
                 .andExpect(status().isOk())
                 .andExpect(cookie().exists("XSRF-TOKEN"))
@@ -31,5 +35,28 @@ class DevelopmentAuthenticationIntegrationTest {
                 .andExpect(jsonPath("$.currentUser.surname").value("Developer"))
                 .andExpect(jsonPath("$.currentUser.roles[0]").value("FACULTY"))
                 .andExpect(jsonPath("$.onboardingNeeded").value(true));
+
+        mockMvc.perform(post("/api/faculty/onboarding").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"givenName":"Faculty","familyName":"Developer","displayName":"Faculty Developer"}
+                                """))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(put("/api/faculty/onboarding").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"givenName":"Alex","middleName":"Lee","familyName":"Developer","suffix":"Jr."}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.displayName").value("Alex Lee Developer Jr."));
+
+        mockMvc.perform(get("/api/home"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.onboardingNeeded").value(false))
+                .andExpect(jsonPath("$.currentUser.facultyName.givenName").value("Alex"))
+                .andExpect(jsonPath("$.currentUser.facultyName.middleName").value("Lee"))
+                .andExpect(jsonPath("$.currentUser.facultyName.familyName").value("Developer"))
+                .andExpect(jsonPath("$.currentUser.facultyName.suffix").value("Jr."));
     }
 }

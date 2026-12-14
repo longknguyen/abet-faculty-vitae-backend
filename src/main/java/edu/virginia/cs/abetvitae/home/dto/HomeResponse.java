@@ -26,11 +26,20 @@ public record HomeResponse(
             UUID id,
             String displayName,
             String surname,
-            Set<RoleName> roles) {
+            Set<RoleName> roles,
+            FacultyName facultyName) {
 
         public CurrentUser {
             roles = Set.copyOf(roles);
         }
+    }
+
+    public record FacultyName(
+            String givenName,
+            String middleName,
+            String familyName,
+            String suffix,
+            String displayNameOverride) {
     }
 
     public record Cycle(UUID id, String label, String departmentName) {

@@ -29,24 +29,7 @@ public class FacultyOnboardingService {
 
     @Transactional
     public Result onboard(AuthenticatedUser user, FacultyOnboardingRequest request) {
-
-        if (user == null || !user.hasRole(RoleName.FACULTY)) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "A faculty role is required to create a faculty profile");
-        }
-
-        UserAccount account = userAccountRepository
-                .findWithLockById(user.accountId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.FORBIDDEN,
-                        "The authenticated account cannot be found"));
-
-        if (!account.isEnabled()) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "The application account is disabled");
-        }
+        UserAccount account = requireEnabledFacultyAccount(user);
 
         // Retry: already linked, change nothing
         Optional<Professor> existing =
@@ -106,6 +89,41 @@ public class FacultyOnboardingService {
                                 blankToNull(request.suffix()),
                                 blankToNull(request.displayName())))),
                 true);
+    }
+
+    @Transactional
+    public FacultyOnboardingResponse updateName(AuthenticatedUser user, FacultyOnboardingRequest request) {
+        UserAccount account = requireEnabledFacultyAccount(user);
+        Professor professor = professorRepository.findByUserAccountId(account.getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "No faculty profile is linked to this account"));
+
+        professor.setGivenName(request.givenName().strip());
+        professor.setMiddleName(blankToNull(request.middleName()));
+        professor.setFamilyName(request.familyName().strip());
+        professor.setSuffix(blankToNull(request.suffix()));
+        professor.setDisplayNameOverride(blankToNull(request.displayName()));
+        return FacultyOnboardingResponse.from(professorRepository.save(professor));
+    }
+
+    private UserAccount requireEnabledFacultyAccount(AuthenticatedUser user) {
+        if (user == null || !user.hasRole(RoleName.FACULTY)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "A faculty role is required to save a faculty profile");
+        }
+
+        UserAccount account = userAccountRepository.findWithLockById(user.accountId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "The authenticated account cannot be found"));
+
+        if (!account.isEnabled()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "The application account is disabled");
+        }
+        return account;
     }
 
     private static String blankToNull(String value) {

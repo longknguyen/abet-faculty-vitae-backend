@@ -8,7 +8,7 @@ public record FacultyOnboardingRequest(
         @Size(max = 100) String middleName,
         @NotBlank @Size(max = 100) String familyName,
         @Size(max = 50) String suffix,
-        @Size(max = 100) String displayName
+        @Size(max = 255) String displayName
 ) {
 
 }

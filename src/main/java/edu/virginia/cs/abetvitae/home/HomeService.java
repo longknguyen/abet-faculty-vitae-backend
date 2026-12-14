@@ -101,11 +101,18 @@ public class HomeService {
             Optional<Professor> professor) {
         String displayName = professor.map(Professor::getDisplayName).orElse(user.displayName());
         String surname = professor.map(Professor::getFamilyName).orElse(user.surname());
+        HomeResponse.FacultyName facultyName = professor.map(value -> new HomeResponse.FacultyName(
+                value.getGivenName(),
+                value.getMiddleName(),
+                value.getFamilyName(),
+                value.getSuffix(),
+                value.getDisplayNameOverride())).orElse(null);
         return new HomeResponse.CurrentUser(
                 user.accountId(),
                 displayName,
                 surname,
-                user.roles());
+                user.roles(),
+                facultyName);
     }
 
     private HomeResponse.PersonalVitae personalVitae(FacultyCycleRecord record) {

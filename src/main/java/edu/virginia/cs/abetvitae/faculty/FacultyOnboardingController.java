@@ -8,6 +8,7 @@ import edu.virginia.cs.abetvitae.faculty.dto.FacultyOnboardingResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -27,6 +28,14 @@ public class FacultyOnboardingController {
         AuthenticatedUser user = authenticatedUserService.requireUser(authentication);
         var result = facultyOnboardingService.onboard(user, request);
         return result.response();
+    }
+
+    @PutMapping
+    public FacultyOnboardingResponse updateName(
+            Authentication authentication,
+            @Valid @RequestBody FacultyOnboardingRequest request) {
+        AuthenticatedUser user = authenticatedUserService.requireUser(authentication);
+        return facultyOnboardingService.updateName(user, request);
     }
 }
 
