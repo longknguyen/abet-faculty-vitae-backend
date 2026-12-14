@@ -14,7 +14,8 @@ class FacultyOnboardingRequestTest {
                 null,
                 "Morgan",
                 "x".repeat(51),
-                "Alex Morgan");
+                "Alex Morgan",
+                null);
 
         try (var validatorFactory = Validation.buildDefaultValidatorFactory()) {
             assertThat(validatorFactory.getValidator().validate(request))

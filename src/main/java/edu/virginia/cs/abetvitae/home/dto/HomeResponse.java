@@ -63,7 +63,9 @@ public record HomeResponse(
             UUID uploadId,
             String originalFilename,
             ProcessingJobStatus jobStatus,
-            ProcessingStage processingStage) {
+            ProcessingStage processingStage,
+            UUID processingJobId,
+            String errorMessage) {
     }
 
     public record NextReviewItem(

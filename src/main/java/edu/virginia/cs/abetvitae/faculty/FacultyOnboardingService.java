@@ -27,6 +27,19 @@ public class FacultyOnboardingService {
 
     public record Result(FacultyOnboardingResponse response, boolean created) {}
 
+    @Transactional(readOnly = true)
+    public Optional<Professor> findUnlinkedProfile(AuthenticatedUser user) {
+        if (!user.hasRole(RoleName.FACULTY)) {
+            return Optional.empty();
+        }
+        return userAccountRepository.findById(user.accountId())
+                .filter(UserAccount::isEnabled)
+                .map(account -> professorRepository.findAllByEmailIgnoreCase(account.getEmail()))
+                .filter(matches -> matches.size() == 1)
+                .map(List::getFirst)
+                .filter(professor -> professor.getUserAccount() == null);
+    }
+
     @Transactional
     public Result onboard(AuthenticatedUser user, FacultyOnboardingRequest request) {
         UserAccount account = requireEnabledFacultyAccount(user);
@@ -61,6 +74,9 @@ public class FacultyOnboardingService {
             }
 
             matched.setUserAccount(account);
+            if (request != null && Boolean.TRUE.equals(request.applyNameChanges())) {
+                applyName(matched, request);
+            }
 
             return new Result(
                     FacultyOnboardingResponse.from(
@@ -98,12 +114,16 @@ public class FacultyOnboardingService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "No faculty profile is linked to this account"));
 
+        applyName(professor, request);
+        return FacultyOnboardingResponse.from(professorRepository.save(professor));
+    }
+
+    private static void applyName(Professor professor, FacultyOnboardingRequest request) {
         professor.setGivenName(request.givenName().strip());
         professor.setMiddleName(blankToNull(request.middleName()));
         professor.setFamilyName(request.familyName().strip());
         professor.setSuffix(blankToNull(request.suffix()));
         professor.setDisplayNameOverride(blankToNull(request.displayName()));
-        return FacultyOnboardingResponse.from(professorRepository.save(professor));
     }
 
     private UserAccount requireEnabledFacultyAccount(AuthenticatedUser user) {

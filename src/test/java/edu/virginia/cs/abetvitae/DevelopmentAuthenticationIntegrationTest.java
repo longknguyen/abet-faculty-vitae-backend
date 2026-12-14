@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -26,22 +27,34 @@ class DevelopmentAuthenticationIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @Test
     void tracksProfileConfirmationAndSavedVitaeWorkSeparately() throws Exception {
+        jdbcTemplate.update("""
+                INSERT INTO professor (id, given_name, middle_name, family_name, email)
+                VALUES ('00000000-0000-4000-8000-000000000001', 'Alexandra', 'Marie',
+                        'Developer', 'faculty.dev@virginia.edu')
+                """);
         mockMvc.perform(get("/api/home"))
                 .andExpect(status().isOk())
                 .andExpect(cookie().exists("XSRF-TOKEN"))
                 .andExpect(jsonPath("$.currentUser.displayName").value("Faculty Developer"))
                 .andExpect(jsonPath("$.currentUser.surname").value("Developer"))
                 .andExpect(jsonPath("$.currentUser.roles[0]").value("FACULTY"))
-                .andExpect(jsonPath("$.onboardingNeeded").value(true));
+                .andExpect(jsonPath("$.onboardingNeeded").value(true))
+                .andExpect(jsonPath("$.currentUser.facultyName.middleName").value("Marie"));
 
         mockMvc.perform(post("/api/faculty/onboarding").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"givenName":"Faculty","familyName":"Developer","displayName":"Faculty Developer"}
+                                {"givenName":"Alexandra","middleName":"Marie","familyName":"Developer",
+                                 "displayName":"Confirmed Developer","applyNameChanges":true}
                                 """))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.professorId").value("00000000-0000-4000-8000-000000000001"))
+                .andExpect(jsonPath("$.displayName").value("Confirmed Developer"));
 
         mockMvc.perform(put("/api/faculty/onboarding").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
